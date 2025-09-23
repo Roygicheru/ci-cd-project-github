@@ -9,5 +9,6 @@ omit =
     catalog/__main__.py
     locallib/wsgi.py
     manage.py
-    __main__.py 
+    __main__.py
+    cli.py
     locallib/urls_prometheus_wrapper.py
