@@ -69,9 +69,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            # This generates a CLI command `locallib`
-            # which points to your __main__.py:main()
-            "locallib = cli:main",
+            "locallib = locallib.cli:main",
         ],
     },
     packages=find_packages(),
