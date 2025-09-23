@@ -5,7 +5,7 @@ version: 2
 jobs:
   build:
     docker:
-      - image: cimg/python:3.7
+      - image: cimg/python:3.10
       # - image: njogu487/ubuntu1804:latest
     working_directory: ~/repo
 
