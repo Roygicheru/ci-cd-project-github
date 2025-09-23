@@ -35,7 +35,7 @@ class VerifyVersionCommand(install):
 
 
 setup(
-    name="Django_local_lib",
+    name="Django_local_lib_pycon2025",
     version=VERSION,
     description="Local Django library packaged as a reusable app",
     long_description=long_description,
