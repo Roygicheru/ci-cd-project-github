@@ -1,4 +1,4 @@
-import re, pathlib
+import re, pathlib, os
 
 setup_file = pathlib.Path("setup.py")
 content = setup_file.read_text()
@@ -9,17 +9,21 @@ if not match:
 
 major, minor, patch = map(int, match.groups())
 
-# bump logic
+# bump patch
 patch += 1
-if patch >= 100:   # rollover patch
+if patch >= 100:
     patch = 0
     minor += 1
-
-if minor >= 10:    # rollover minor
+if minor >= 10:
     minor = 0
     major += 1
 
-new_version = f"{major}.{minor}.{patch}"
+# add CircleCI build number if available
+build_num = os.getenv("CIRCLE_BUILD_NUM")
+if build_num:
+    new_version = f"{major}.{minor}.{patch}.{build_num}"
+else:
+    new_version = f"{major}.{minor}.{patch}"
 
 new_content = re.sub(
     r'VERSION = "\d+\.\d+\.\d+"',
