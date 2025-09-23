@@ -43,7 +43,7 @@ setup(
     url="https://github.com/joseph-njogu/Django_local_lib",
     author="Joseph",
     author_email="josephnjogu487@gmail.com",
-    license="MIT"
+    license="MIT",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
