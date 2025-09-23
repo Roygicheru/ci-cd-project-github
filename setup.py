@@ -71,6 +71,6 @@ setup(
             "locallib = catalog.__main__:main",
         ],
     },
-    packages=["catalog"],
+    packages=find_packages(),
     include_package_data=True,
 )
