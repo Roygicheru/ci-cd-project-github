@@ -139,7 +139,7 @@ sentry_sdk.init(
     dsn="https://eeaff2ac16544881ad1367663c72f1e7@sentry.io/1504707",
     integrations=[DjangoIntegration()]
 )
-
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # # CELERY STUFF
 # BROKER_URL = 'rpc://localhost'
 # CELERY_RESULT_BACKEND = 'rpc://localhost'
