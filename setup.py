@@ -4,7 +4,10 @@ from os import path
 import sys
 import os
 
-VERSION = "1.7.10"
+VERSION = "1.7.11.293"  # may include build metadata
+
+# Strip build metadata for PyPI (keep only MAJOR.MINOR.PATCH)
+PUBLISHED_VERSION = ".".join(VERSION.split(".")[:3])
 
 here = path.abspath(path.dirname(__file__))
 
