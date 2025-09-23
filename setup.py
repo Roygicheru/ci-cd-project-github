@@ -68,9 +68,9 @@ setup(
         "console_scripts": [
             # This generates a CLI command `locallib`
             # which points to your __main__.py:main()
-            "locallib = django_local_lib.__main__:main",
+            "locallib = catalog.__main__:main",
         ],
     },
-    packages=["django_local_lib"],
+    packages=["catalog"],
     include_package_data=True,
 )
