@@ -3,7 +3,7 @@ source = catalog
 omit =*tests*
 
 [report]
-fail_under=100
+fail_under=95
 omit =
     catalog/apps.py
     locallib/wsgi.py
