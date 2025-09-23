@@ -4,7 +4,7 @@ from os import path
 import sys
 import os
 
-VERSION = "1.7.8"
+VERSION = "1.7.10"
 
 here = path.abspath(path.dirname(__file__))
 
