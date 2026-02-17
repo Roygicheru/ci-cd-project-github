@@ -1,0 +1,89 @@
+# Python CircleCI 2.0 configuration file
+
+version: 2
+
+jobs:
+  build:
+    docker:
+      - image: cimg/python:3.10
+      # - image: njogu487/ubuntu1804:latest
+    working_directory: ~/repo
+
+    steps:
+      - checkout
+      - run:
+          name: install dependencies
+          command: |
+            python3 -m venv venv
+            . venv/bin/activate
+            pip install --upgrade pip
+            pip install -r requirements.txt
+            sudo apt-get update
+            sudo apt-get install -y rsync
+      - run:
+          name: run tests
+          command: |
+            . venv/bin/activate
+            cd locallib
+            coverage run --source="." manage.py test
+            coverage report --fail-under=95
+            coverage html
+
+  deploy:
+    docker:
+      - image: cimg/python:3.10
+    environment:
+      - ANSIBLE_HOST_KEY_CHECKING: False
+    steps:
+      - checkout
+      - run:
+          name: verify git tag vs. version
+          command: |
+            python3 -m venv venv
+            . venv/bin/activate
+            python setup.py verify
+
+      - run:
+          name: init .pypirc
+          command: |
+            echo -e "[pypi]" >> ~/.pypirc
+            echo -e "username = __token__" >> ~/.pypirc
+            echo -e "password = $PYPI_PASSWORD" >> ~/.pypirc      
+
+      - run:
+          name: create packages
+          command: |
+            python3 bump_version.py
+            python3 setup.py sdist bdist_wheel
+
+      - run:
+          name: upload to pypi
+          command: |
+            . venv/bin/activate
+            pip install twine
+            twine upload dist/*
+      
+      - add_ssh_keys:
+          fingerprints:
+            - "SHA256:3fFVUQVcCmz+4mekPVYUPpATU7/7cKN/IiJt5G+uhwc"
+      # - run:
+      #     name: Make remote server a known host
+      #     command: ssh-keyscan josephdevs.duckdns.org >> ~/.ssh/known_hosts 
+      # - run:
+      #     name: executing ansible to a remote server
+      #     command: |
+      #       . venv/bin/activate
+      #       pip install ansible
+      #       ansible-playbook -i hosts playbook.yml
+
+workflows:
+  version: 2
+  build_deploy:
+    jobs:
+      - build
+      - deploy:
+          requires:
+            - build
+          filters:
+            branches:
+              only: master
