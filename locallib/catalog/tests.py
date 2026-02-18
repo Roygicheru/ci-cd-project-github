@@ -1,5 +1,4 @@
-from django.core.management import call_command
-from django.test import TestCase, Client
+from django.test import TestCase
 from django.urls import reverse
 from catalog.models import Author, BookInstance, Book, Genre, Language
 from catalog.forms import RenewBookForm
