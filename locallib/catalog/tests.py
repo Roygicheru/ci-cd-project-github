@@ -1,7 +1,6 @@
-from django.core.management import call_command
-from django.test import TestCase, Client
+from django.test import TestCase
 from django.urls import reverse
-from catalog.models import Author, BookInstance, Book, Genre
+from catalog.models import Author, BookInstance, Book, Genre, Language
 from catalog.forms import RenewBookForm
 import datetime
 
@@ -120,3 +119,157 @@ class RenewBookFormTest(TestCase):
             form.fields["renewal_date"].help_text,
             "Enter a date between now and 4 weeks (default 3).",
         )
+
+class GenreModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Genre.objects.create(name='Fantasy')
+
+    def test_name_label(self):
+        genre = Genre.objects.get(id=1)
+        field_label = genre._meta.get_field('name').verbose_name
+        self.assertEqual(field_label, 'name')
+
+    def test_name_max_length(self):
+        genre = Genre.objects.get(id=1)
+        max_length = genre._meta.get_field('name').max_length
+        self.assertEqual(max_length, 200)
+
+
+class LanguageModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Language.objects.create(name='English')
+
+    def test_name_label(self):
+        lang = Language.objects.get(id=1)
+        field_label = lang._meta.get_field('name').verbose_name
+        self.assertEqual(field_label, 'name')
+
+
+class BookModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        book = Book.objects.create(title='Big Bob Book', summary='Summary', isbn='1234567890123', author=author)
+
+    def test_title_label(self):
+        book = Book.objects.get(id=1)
+        field_label = book._meta.get_field('title').verbose_name
+        self.assertEqual(field_label, 'title')
+
+    def test_summary_label(self):
+        book = Book.objects.get(id=1)
+        field_label = book._meta.get_field('summary').verbose_name
+        self.assertEqual(field_label, 'summary')
+
+
+class BookInstanceModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        book = Book.objects.create(title='Big Bob Book', summary='Summary', isbn='1234567890123', author=author)
+        BookInstance.objects.create(book=book, imprint='Imprint', status='a')
+
+    def test_imprint_label(self):
+        inst = BookInstance.objects.all()[0]
+        field_label = inst._meta.get_field('imprint').verbose_name
+        self.assertEqual(field_label, 'imprint')
+
+    def test_status_label(self):
+        inst = BookInstance.objects.all()[0]
+        field_label = inst._meta.get_field('status').verbose_name
+        self.assertEqual(field_label, 'status')
+
+class CatalogIndexViewTest(TestCase):
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get('/', follow=True)
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('index'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'index.html')
+
+
+class BookListViewTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        Book.objects.create(title='Test Book', author=author)
+
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get('/catalog/books/')
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('books'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalog/book_list.html')
+
+
+class BookDetailViewTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        cls.book = Book.objects.create(title='Test Book', author=author)
+
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get(f'/catalog/book/{self.book.id}')
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('book-detail', args=[self.book.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalog/book_detail.html')
+
+
+class AuthorDetailViewTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = Author.objects.create(first_name='Big', last_name='Bob')
+
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get(f'/catalog/author/{self.author.id}')
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('author-detail', args=[self.author.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalog/author_detail.html')
+
+
+class ProtectedViewsTest(TestCase):
+    """Test that Create, Update, and Delete views redirect if not logged in."""
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = Author.objects.create(first_name='Big', last_name='Bob')
+        cls.book = Book.objects.create(title='Test Book', author=cls.author)
+
+    def test_loaned_books_redirects(self):
+        response = self.client.get('/catalog/borrowed/')
+        self.assertNotEqual(response.status_code, 200) # Should redirect (302)
+
+    def test_author_create_redirects(self):
+        response = self.client.get(reverse('author_create'))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_author_update_redirects(self):
+        response = self.client.get(reverse('author_update', args=[self.author.id]))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_author_delete_redirects(self):
+        response = self.client.get(reverse('author_delete', args=[self.author.id]))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_book_create_redirects(self):
+        response = self.client.get(reverse('book_create'))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_book_update_redirects(self):
+        response = self.client.get(reverse('book_update', args=[self.book.id]))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_book_delete_redirects(self):
+        response = self.client.get(reverse('book_delete', args=[self.book.id]))
+        self.assertNotEqual(response.status_code, 200)

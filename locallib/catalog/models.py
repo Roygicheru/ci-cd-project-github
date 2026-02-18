@@ -52,6 +52,8 @@ class Book(models.Model):
     genre = models.ManyToManyField(
                                     Genre,
                                     help_text='Select a genre for this book')
+    class Meta:
+        ordering = ['title', 'author']
 
     # def __str__(self):
     #     """String for representing the Model object."""

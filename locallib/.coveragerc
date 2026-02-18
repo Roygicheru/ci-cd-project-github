@@ -3,10 +3,4 @@ source = catalog
 omit =*tests*
 
 [report]
-fail_under=90
-omit =
-    catalog/apps.py
-    locallib/wsgi.py
-    manage.py
-    locallib/cli.py
-    locallib/urls_prometheus_wrapper.py
+fail_under=100
