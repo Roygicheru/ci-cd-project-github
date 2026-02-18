@@ -1,7 +1,7 @@
 from django.core.management import call_command
 from django.test import TestCase, Client
 from django.urls import reverse
-from catalog.models import Author, BookInstance, Book, Genre
+from catalog.models import Author, BookInstance, Book, Genre, Language
 from catalog.forms import RenewBookForm
 import datetime
 
@@ -120,3 +120,64 @@ class RenewBookFormTest(TestCase):
             form.fields["renewal_date"].help_text,
             "Enter a date between now and 4 weeks (default 3).",
         )
+
+class GenreModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Genre.objects.create(name='Fantasy')
+
+    def test_name_label(self):
+        genre = Genre.objects.get(id=1)
+        field_label = genre._meta.get_field('name').verbose_name
+        self.assertEqual(field_label, 'name')
+
+    def test_name_max_length(self):
+        genre = Genre.objects.get(id=1)
+        max_length = genre._meta.get_field('name').max_length
+        self.assertEqual(max_length, 200)
+
+
+class LanguageModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Language.objects.create(name='English')
+
+    def test_name_label(self):
+        lang = Language.objects.get(id=1)
+        field_label = lang._meta.get_field('name').verbose_name
+        self.assertEqual(field_label, 'name')
+
+
+class BookModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        book = Book.objects.create(title='Big Bob Book', summary='Summary', isbn='1234567890123', author=author)
+
+    def test_title_label(self):
+        book = Book.objects.get(id=1)
+        field_label = book._meta.get_field('title').verbose_name
+        self.assertEqual(field_label, 'title')
+
+    def test_summary_label(self):
+        book = Book.objects.get(id=1)
+        field_label = book._meta.get_field('summary').verbose_name
+        self.assertEqual(field_label, 'summary')
+
+
+class BookInstanceModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        book = Book.objects.create(title='Big Bob Book', summary='Summary', isbn='1234567890123', author=author)
+        BookInstance.objects.create(book=book, imprint='Imprint', status='a')
+
+    def test_imprint_label(self):
+        inst = BookInstance.objects.all()[0]
+        field_label = inst._meta.get_field('imprint').verbose_name
+        self.assertEqual(field_label, 'imprint')
+
+    def test_status_label(self):
+        inst = BookInstance.objects.all()[0]
+        field_label = inst._meta.get_field('status').verbose_name
+        self.assertEqual(field_label, 'status')
