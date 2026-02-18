@@ -181,3 +181,96 @@ class BookInstanceModelTest(TestCase):
         inst = BookInstance.objects.all()[0]
         field_label = inst._meta.get_field('status').verbose_name
         self.assertEqual(field_label, 'status')
+
+class CatalogIndexViewTest(TestCase):
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('index'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'index.html')
+
+
+class BookListViewTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        Book.objects.create(title='Test Book', author=author)
+
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get('/catalog/books/')
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('books'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalog/book_list.html')
+
+
+class BookDetailViewTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        author = Author.objects.create(first_name='Big', last_name='Bob')
+        cls.book = Book.objects.create(title='Test Book', author=author)
+
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get(f'/catalog/book/{self.book.id}')
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('book-detail', args=[self.book.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalog/book_detail.html')
+
+
+class AuthorDetailViewTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = Author.objects.create(first_name='Big', last_name='Bob')
+
+    def test_view_url_exists_at_desired_location(self):
+        response = self.client.get(f'/catalog/author/{self.author.id}')
+        self.assertEqual(response.status_code, 200)
+
+    def test_view_uses_correct_template(self):
+        response = self.client.get(reverse('author-detail', args=[self.author.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalog/author_detail.html')
+
+
+class ProtectedViewsTest(TestCase):
+    """Test that Create, Update, and Delete views redirect if not logged in."""
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = Author.objects.create(first_name='Big', last_name='Bob')
+        cls.book = Book.objects.create(title='Test Book', author=cls.author)
+
+    def test_loaned_books_redirects(self):
+        response = self.client.get('/catalog/borrowed/')
+        self.assertNotEqual(response.status_code, 200) # Should redirect (302)
+
+    def test_author_create_redirects(self):
+        response = self.client.get(reverse('author_create'))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_author_update_redirects(self):
+        response = self.client.get(reverse('author_update', args=[self.author.id]))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_author_delete_redirects(self):
+        response = self.client.get(reverse('author_delete', args=[self.author.id]))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_book_create_redirects(self):
+        response = self.client.get(reverse('book_create'))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_book_update_redirects(self):
+        response = self.client.get(reverse('book_update', args=[self.book.id]))
+        self.assertNotEqual(response.status_code, 200)
+
+    def test_book_delete_redirects(self):
+        response = self.client.get(reverse('book_delete', args=[self.book.id]))
+        self.assertNotEqual(response.status_code, 200)
