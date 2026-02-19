@@ -1,7 +1,5 @@
-from django.conf.urls import include, url
+from django.urls import include, path
 
-
-urlpatterns = []
-
-urlpatterns.append(url('^prometheus/', include('django_prometheus.urls')))
-urlpatterns.append(url('', include('catalog.urls')))
+urlpatterns = [
+    path('', include('locallib.urls')),
+]
